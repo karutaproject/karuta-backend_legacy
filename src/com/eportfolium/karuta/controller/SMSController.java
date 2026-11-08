@@ -30,11 +30,13 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import java.time.Instant;
 import java.util.UUID;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 
 @RestController
+@ConditionalOnExpression("'${telnyx.apiKey:}' != '' and '${telnyx.number:}' != ''")
 @Validated
 @RequestMapping("/sms")
 public class SMSController {
