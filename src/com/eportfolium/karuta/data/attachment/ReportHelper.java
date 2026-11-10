@@ -72,7 +72,8 @@ public class ReportHelper extends HttpServlet {
 			e.printStackTrace();
 			logger.error(e.getMessage());
 		}
-	}
+
+    }
 
 	/// Delete specific vector
 	@Override

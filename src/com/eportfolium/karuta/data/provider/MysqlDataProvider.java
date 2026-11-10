@@ -2666,7 +2666,7 @@ public class MysqlDataProvider implements DataProvider {
 			result.append("] } }");
 		}
         }
-        catch(Exception e){}
+        catch(Exception e) {}
 
 		return result.toString();
 	}
