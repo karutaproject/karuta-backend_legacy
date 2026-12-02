@@ -140,15 +140,7 @@ public class Credential {
 	//test pour l'affichage des differentes methodes de Node
 	public NodeRight getNodeRight(Connection c, int userId, int groupId, String node_uuid, String rightType,
 			String userRole) {
-		// Public user
-		if (isPublicUser(c, userId)) {
-			// Node has public access
-			if (isPublic(c, node_uuid, null)) {
-				return new NodeRight(false, true, false, false, false, false);
-			}
-			return new NodeRight(false, false, false, false, false, false);
-		}
-
+        
 		// On initialise les droits à false : par defaut accès à rien
 		final var nodeRight = new NodeRight(false, false, false, false, false, false);
 
