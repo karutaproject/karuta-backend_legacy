@@ -22,10 +22,8 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.RandomAccessFile;
 import java.io.StringWriter;
-import java.math.BigInteger;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.text.SimpleDateFormat;
@@ -202,6 +200,7 @@ public class RestServicePortfolio {
 
 			// data provider
 			dataProvider = SqlUtils.initProvider();
+            dataProvider.setSMSController(smsService);
 
 			archivePath = ConfigUtils.getInstance().getKarutaHome() +
 					ConfigUtils.getInstance().getServletName() +

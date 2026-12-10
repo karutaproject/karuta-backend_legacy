@@ -89,9 +89,11 @@ import com.eportfolium.karuta.data.utils.FileUtils;
 import com.eportfolium.karuta.data.utils.HttpClientUtils;
 import com.eportfolium.karuta.data.utils.PostForm;
 import com.eportfolium.karuta.data.utils.SqlUtils;
+import com.eportfolium.karuta.entity.SMSRegistrationEntity;
 import com.eportfolium.karuta.rest.RestWebApplicationException;
 import com.eportfolium.karuta.security.Credential;
 import com.eportfolium.karuta.security.NodeRight;
+import com.eportfolium.karuta.service.SMSService;
 
 import jakarta.activation.MimeType;
 import jakarta.activation.MimeTypeParseException;
@@ -99,10 +101,12 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.ws.rs.core.Response.Status;
 import javax.xml.xpath.XPath;
+import org.springframework.stereotype.Component;
 
 /**
  * @author vassoill Implementation du dataProvider pour MySQL
  */
+@Component
 public class MysqlDataProvider implements DataProvider {
 
 	// Help reconstruct tree
@@ -136,6 +140,7 @@ public class MysqlDataProvider implements DataProvider {
 
 	private final String dbserveur;
 	private final String backend;
+    private SMSService smsService;
 
 	private final boolean createAsDesigner;
 
@@ -146,6 +151,11 @@ public class MysqlDataProvider implements DataProvider {
 		backend = ConfigUtils.getInstance().getRequiredProperty("backendserver");
 	}
 
+    @Override
+    public void setSMSController( SMSService smsService ){
+        this.smsService = smsService;
+    }
+    
 	public static String[] findFiles(String directoryPath, String id) {
 		//========================================================================
 		if (id == null) {
@@ -1533,6 +1543,8 @@ public class MysqlDataProvider implements DataProvider {
 		final var sql = "SELECT * FROM credential c " +
 				"LEFT JOIN credential_substitution cs " +
 				"ON c.userid=cs.userid " +
+                "LEFT JOIN sms_table s " +
+                "ON c.userid=s.user_id " +
 				"WHERE c.userid = ?";
 		final var result = new StringBuilder();
 
@@ -1563,6 +1575,7 @@ public class MysqlDataProvider implements DataProvider {
 				result.append(DomUtils.getXmlElementOutput("active", res.getString("active")));
 				result.append(DomUtils.getXmlElementOutput("substitute", subs));
 				result.append(DomUtils.getXmlElementOutput("other", res.getString("other")));
+				result.append(DomUtils.getXmlElementOutput("phone_number", privacyPhoneNumber(res.getString("phone_number"))));
 				result.append("</user>");
 			}
 		} catch (final SQLException e) {
@@ -1573,6 +1586,20 @@ public class MysqlDataProvider implements DataProvider {
 		return result.toString();
 	}
 
+    private String privacyPhoneNumber( String phone_number ) {
+        if( phone_number == null ) {
+            phone_number = "";
+        }
+        else {
+            // Phone format is +15553334444
+            if( phone_number.length() > 4 )  // Ensure there's some minimum length
+                phone_number = String.format("***-***-%s", phone_number.substring(phone_number.length() - 4));
+            else
+                phone_number = String.format("%s", phone_number);
+        }
+        return phone_number;
+    }
+    
 	@Override
 	public String getListUsers(Connection c, int userId, String username, String firstname, String lastname,
 			String email) {
@@ -1615,6 +1642,7 @@ public class MysqlDataProvider implements DataProvider {
 					result.append(subs);
 					result.append("</substitute>");
 					result.append("<other>").append(res.getString("other")).append("</other>");
+                    result.append("<phone_number>").append(privacyPhoneNumber(res.getString("phone_number"))).append("</phone_number>");
 					result.append("</user>");
 				} else {
 				}
@@ -2040,7 +2068,11 @@ public class MysqlDataProvider implements DataProvider {
 
 		try {
 			// On recupere d'abord les informations dans la table structures
-			sql = "SELECT * FROM credential c " + "LEFT JOIN credential_substitution cs " + "ON c.userid=cs.userid ";
+			sql = "SELECT * FROM credential c " +
+                    "LEFT JOIN credential_substitution cs " +
+                    "ON c.userid=cs.userid " +
+                    "LEFT JOIN sms_table s " +
+                    "ON c.userid=s.user_id ";
 			var count = 0;
 			if (username != null) {
 				count++;
@@ -10740,6 +10772,7 @@ public class MysqlDataProvider implements DataProvider {
 		String is_sharer = null;
 		String hasSubstitute = null;
 		String other = null;
+        String phone = null;
 
 		//On prepare les requetes SQL
 		PreparedStatement st;
@@ -10793,6 +10826,8 @@ public class MysqlDataProvider implements DataProvider {
 					hasSubstitute = DomUtils.getInnerXml(children2.item(y));
 				} else if (children2.item(y).getNodeName().equals("other")) {
 					other = DomUtils.getInnerXml(children2.item(y));
+				} else if (children2.item(y).getNodeName().equals("phone_number")) {
+					phone = DomUtils.getInnerXml(children2.item(y));
 				}
 			}
 
@@ -10985,6 +11020,10 @@ public class MysqlDataProvider implements DataProvider {
 			}
 
 		}
+        
+        if( null != phone ) {
+            smsService.registerNumber((long) userid2, phone, SMSRegistrationEntity.ConfirmationAction.REGISTER);
+        }
 
 		c.setAutoCommit(true);
 

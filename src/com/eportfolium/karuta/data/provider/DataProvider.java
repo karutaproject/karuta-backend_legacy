@@ -25,6 +25,7 @@ import java.util.Set;
 import org.apache.commons.lang3.tuple.Pair;
 
 import com.eportfolium.karuta.security.NodeRight;
+import com.eportfolium.karuta.service.SMSService;
 
 import jakarta.activation.MimeType;
 import jakarta.servlet.ServletException;
@@ -50,6 +51,8 @@ public interface DataProvider {
 	 * Constructeur
 	 */
 	public void dataProvider();
+    
+    public void setSMSController( SMSService smsService );
 
 	public int deleteCredential(Connection c, int userId);
 

@@ -25,6 +25,7 @@ import java.util.Set;
 import org.apache.commons.lang3.tuple.Pair;
 
 import com.eportfolium.karuta.security.NodeRight;
+import com.eportfolium.karuta.service.SMSService;
 
 import jakarta.activation.MimeType;
 import jakarta.servlet.ServletException;
@@ -45,6 +46,10 @@ public class MongoDBDataProvider implements DataProvider {
 		return null;
 	}
 	//*/
+
+    @Override
+    public void setSMSController( SMSService smsService ){
+    }
 
 	@Override
 	public boolean changePassword(Connection c, String username, String password) {

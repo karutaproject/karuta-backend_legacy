@@ -31,6 +31,7 @@ import org.slf4j.LoggerFactory;
 
 import com.eportfolium.karuta.data.provider.DataProvider;
 import com.eportfolium.karuta.data.provider.ReportHelperProvider;
+import com.eportfolium.karuta.service.SMSService;
 
 public class SqlUtils {
 	public static final String PROP_DATA_PROVIDER_CLASS = "dataProviderClass";
