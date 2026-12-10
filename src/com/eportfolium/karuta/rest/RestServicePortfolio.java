@@ -2768,10 +2768,13 @@ public class RestServicePortfolio {
 			@QueryParam("group") int groupId, @PathParam("user-id") int userid, @Context ServletConfig sc,
 			@Context HttpServletRequest httpServletRequest) {
 		final var ui = checkCredential(httpServletRequest, user, token, null);
-		Connection c = null;
-		try {
-			c = SqlUtils.getConnection();
-			return dataProvider.getInfUser(c, ui.userId, userid);
+		try ( Connection c = SqlUtils.getConnection() ) {
+            if( Credential.getInstance().isAdmin(c, ui.userId) || Credential.getInstance().isCreator(c, userid) ) {
+    			return dataProvider.getInfUser(c, ui.userId, userid);
+            }
+            else {
+    			return dataProvider.getInfUser(c, ui.userId, ui.userId);
+            }
 		} catch (final RestWebApplicationException ex) {
 			logger.error("getUser - Managed error", ex);
 
@@ -2780,14 +2783,6 @@ public class RestServicePortfolio {
 			logger.error("getUser - Managed error", ex);
 
 			throw new RestWebApplicationException(Status.INTERNAL_SERVER_ERROR, ex.getMessage());
-		} finally {
-			try {
-				if (c != null) {
-					c.close();
-				}
-			} catch (final SQLException e) {
-				logger.error("Managed error", e);
-			}
 		}
 	}
 
