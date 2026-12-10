@@ -143,9 +143,9 @@ public class OAuth {
 		public static final Map<String, Integer> TO_HTTP_CODE = mapToHttpCode();
 
 		private static Map<String, Integer> mapToHttpCode() {
-			final var badRequest = new Integer(400);
-			final var unauthorized = new Integer(401);
-			final var serviceUnavailable = new Integer(503);
+			final var badRequest = 400;
+			final var unauthorized = 401;
+			final var serviceUnavailable = 503;
 			final Map<String, Integer> map = new HashMap<>();
 
 			map.put(Problems.VERSION_REJECTED, badRequest);
@@ -202,7 +202,7 @@ public class OAuth {
 		if (form == null || form.length() <= 0) {
 			return url;
 		} else {
-			return url + ((url.indexOf("?") < 0) ? '?' : '&') + form;
+			return url + ((url.contains("?")) ? '&' : '?') + form;
 		}
 	}
 

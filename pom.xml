@@ -106,7 +106,13 @@
         <dependency>
             <groupId>com.telnyx.sdk</groupId>
             <artifactId>telnyx-client-okhttp</artifactId>
-            <version>6.92.0</version>
+            <version>6.99.0</version>
+            <scope>compile</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.telnyx.sdk</groupId>
+            <artifactId>telnyx-core</artifactId>
+            <version>6.99.0</version>
             <scope>compile</scope>
         </dependency>
 

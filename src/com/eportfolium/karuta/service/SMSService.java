@@ -28,7 +28,7 @@ import com.telnyx.sdk.errors.RateLimitException;
 import com.telnyx.sdk.errors.TelnyxException;
 import com.telnyx.sdk.models.messages.MessageSendParams;
 import com.telnyx.sdk.models.messages.MessageSendResponse;
-import com.telnyx.sdk.models.messages.MessagingOutboundMessagePayload;
+import com.telnyx.sdk.models.messages.OutboundMessagePayload;
 import java.security.SecureRandom;
 import java.time.Instant;
 import java.util.UUID;
@@ -79,7 +79,7 @@ public class SMSService {
         final var code = String.format("%06d", new SecureRandom().nextInt(1_000_000));
         
         //// Send request
-        MessagingOutboundMessagePayload data = sendMessage(destNumber, String.format("Votre code de confirmation: %s", code));
+        OutboundMessagePayload data = sendMessage(destNumber, String.format("Votre code de confirmation: %s", code));
         if( data == null )
     		return -2;
 
@@ -158,7 +158,7 @@ public class SMSService {
         SMSEntity smsEntity = smsRepository.findByUserId(userId);
         if( smsEntity == null ) return -1;
         
-        MessagingOutboundMessagePayload data = sendMessage( smsEntity.getPhone(), message );
+        OutboundMessagePayload data = sendMessage( smsEntity.getPhone(), message );
         /// Keep log of requests?
         
         if( data == null ) return -1;
@@ -166,7 +166,7 @@ public class SMSService {
         return 0;
     }
     
-    private MessagingOutboundMessagePayload sendMessage( String destNumber, String message ) {
+    private OutboundMessagePayload sendMessage( String destNumber, String message ) {
         // apiKey loaded from java property telnyx.apiKey, or TELNYX_API_KEY env variable
         TelnyxClient client = TelnyxOkHttpClient.fromEnv();
 
@@ -181,7 +181,7 @@ public class SMSService {
             try {
                 MessageSendResponse response = client.messages().send(params);
                 logger.info("Message sent: " + response);
-
+                
                 return response.data().get();
             } catch (RateLimitException e) {
                 long waitMs = (long) Math.pow(2, attempt) * 1000;

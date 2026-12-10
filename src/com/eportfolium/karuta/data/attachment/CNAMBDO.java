@@ -20,7 +20,6 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
-import java.io.PrintWriter;
 import java.net.HttpURLConnection;
 import java.net.MalformedURLException;
 import java.net.URL;
@@ -66,13 +65,10 @@ public class CNAMBDO extends HttpServlet {
 		final var session = request.getSession(false);
 		if (session == null || session.getAttribute("uid") == null) {
 			response.setStatus(HttpServletResponse.SC_FORBIDDEN);
-			PrintWriter out;
-			try {
-				out = response.getWriter();
+			try ( var out = response.getWriter() ) {
 				out.write("403");
-				out.close();
 			} catch (final IOException e) {
-				e.printStackTrace();
+                logger.error("{}", e);
 			}
 			return;
 		}
@@ -109,12 +105,12 @@ public class CNAMBDO extends HttpServlet {
 			}
 
 			final var logininfo = new StringBuilder();
-			var line = "";
 			final var objReturn = connection.getInputStream();
-			final var breader = new BufferedReader(new InputStreamReader(objReturn, "UTF-8"));
-			while ((line = breader.readLine()) != null) {
-				logininfo.append(line);
-			}
+            try ( var breader = new BufferedReader(new InputStreamReader(objReturn, "UTF-8")); ) {
+                breader.lines().forEach(line -> {
+                    logininfo.append(line);
+                });
+            }
 			connection.disconnect();
 
 			/// Can't be bothered to parse json
@@ -154,28 +150,26 @@ public class CNAMBDO extends HttpServlet {
 			if (code != HttpURLConnection.HTTP_OK) {
 				logger.error("Couldn't get data: " + msg);
 				response.setStatus(code);
-				final var writer = response.getWriter();
-				writer.write(msg);
-				writer.close();
+                try (var writer = response.getWriter()) {
+                    writer.write(msg);
+                }
 			} else {
-				final OutputStream output = response.getOutputStream();
-				/// Send data to report daemon
-				final var inputData = connection.getInputStream();
-				IOUtils.copy(inputData, output);
-				inputData.close();
-				output.close();
+                /// Send data to report daemon
+                try (OutputStream output = response.getOutputStream(); final var inputData = connection.getInputStream()) {
+                    /// Send data to report daemon
+                    IOUtils.copy(inputData, output);
+                }
 			}
 
 			connection.disconnect();
 		} catch (final MalformedURLException e) {
-			e.printStackTrace();
+            logger.error("{}", e);
 		} catch (final IOException e) {
-			e.printStackTrace();
+            logger.error("{}", e);
 		} catch (final Exception e) {
-			e.printStackTrace();
+            logger.error("{}", e);
 		}
 
 		response.setStatus(HttpServletResponse.SC_OK);
-		return;
 	}
 }
