@@ -53,6 +53,7 @@ public class SMSService {
 
 	public int registerNumber(Long userId, String destNumber, ConfirmationAction action) {
         // Number format: "+15559876543"
+        if( action == null ) return -3;
         
         switch( action ){
             case REGISTER -> {
@@ -93,13 +94,15 @@ public class SMSService {
         return 0;
 	}
 
-	public int validateNumber(Long userId, String number) {
+	public int validateNumber(Long userId, Long askingId, String number) {
+        final Long activeId =  askingId != null ? askingId : userId;
+        
         //// Check if an active request for this user exist
-        if( !smsRegistrationRepository.existsByUserId(userId) )
+        if( !smsRegistrationRepository.existsByUserId(activeId) )
             return -1;
         
         //// Check if code match
-        SMSRegistrationEntity reg = smsRegistrationRepository.findByUserId(userId);
+        SMSRegistrationEntity reg = smsRegistrationRepository.findByUserId(activeId);
 
         // Code doesn't match
         final int check = reg.checkCode(number);
@@ -116,7 +119,7 @@ public class SMSService {
         }
         
         //// Code match
-        SMSEntity smsEntity = smsRepository.findById(userId).get();
+        SMSEntity smsEntity = smsRepository.findById(activeId).get();
         // Update user entry
         switch( reg.getConfirmationAction() ) {
             case REGISTER -> {

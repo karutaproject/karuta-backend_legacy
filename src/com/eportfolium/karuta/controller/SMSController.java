@@ -84,14 +84,16 @@ public class SMSController {
 	}
 
     @PostMapping("/confirm")
-	public ResponseEntity<?> confirmRegister(HttpServletRequest request, @RequestParam("number") final String number) {
+	public ResponseEntity<?> confirmRegister(HttpServletRequest request,
+            @RequestParam("number") final String number,
+            @RequestParam(required = false, name="userid") long askingId ) {
 		final var userInfo = authenticationService.getAuthenticateUser(request);
 
 		if (userInfo.isEmpty()) {
 			return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
 		}
 
-		final var intval = smsService.validateNumber((long)userInfo.get().userId, number);
+		final var intval = smsService.validateNumber((long)userInfo.get().userId, askingId, number);
 		return ResponseEntity.ok(intval);
 	}
     
