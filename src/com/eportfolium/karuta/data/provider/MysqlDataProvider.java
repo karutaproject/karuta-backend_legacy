@@ -11021,7 +11021,7 @@ public class MysqlDataProvider implements DataProvider {
 
 		}
         
-        if( null != phone ) {
+        if( null != phone || !"".equals(phone) ) {
             smsService.registerNumber((long) userid2, phone, SMSRegistrationEntity.ConfirmationAction.REGISTER);
         }
 

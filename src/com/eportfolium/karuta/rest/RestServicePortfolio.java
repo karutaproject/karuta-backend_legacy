@@ -109,6 +109,7 @@ import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.Response.Status;
 import java.security.SecureRandom;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -128,6 +129,7 @@ public class RestServicePortfolio {
 
 	private static final String logFormatShort = "%7$s\n";
 
+    private String frontendDir;
 	private String tempdir;
 
 	//	DataSource ds;
@@ -162,9 +164,10 @@ public class RestServicePortfolio {
 	/**
 	 * Initialize service objects
 	 **/
-	public RestServicePortfolio(@Context ServletConfig sc, SMSRepository smsRepository, SMSService smsService) {
+	public RestServicePortfolio(@Context ServletConfig sc, SMSRepository smsRepository, SMSService smsService, @Value("${server.frontend-dir}") String frontendDir) {
         this.smsRepository = smsRepository;
         this.smsService = smsService;
+        this.frontendDir = frontendDir;
 		try {
 			// Loading configKaruta.properties
 			//ConfigUtils.init(sc.getServletContext());
@@ -1779,12 +1782,13 @@ public class RestServicePortfolio {
 			// When we need more parameters, arrange this with format "par1:par1val;par2:par2val;..."
 			final var parameters = "lang:" + lang;
 
-			final var session = httpServletRequest.getSession(true);
-			var ppath = session.getServletContext().getRealPath(File.separator);
+			//final var session = httpServletRequest.getSession(true);
+            
+			var ppath = frontendDir;
 
 			c = SqlUtils.getConnection();
 			/// webapps...
-			ppath = ppath.substring(0, ppath.lastIndexOf(File.separator, ppath.length() - 2) + 1);
+			//ppath = ppath.substring(0, ppath.lastIndexOf(File.separator, ppath.length() - 2) + 1);
 			xslFile = ppath + xslFile;
 
 			var returnValue = dataProvider.getNodeWithXSL(c, new MimeType("text/xml"), nodeUuid, xslFile, parameters,
